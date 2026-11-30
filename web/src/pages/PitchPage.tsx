@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Mark } from "../components/Mark";
 import { m, useMotionValue, useSpring } from "motion/react";
-import { ArrowRight, ArrowUpRight, Check, FileDown, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, FileDown, Linkedin } from "lucide-react";
 import { reveal, stagger } from "../components/Section";
 import { useSiteContent } from "../lib/content";
 import { getPitch, pitchEvent, type PublicPitch } from "../lib/pitch";
@@ -56,6 +56,7 @@ export default function PitchPage() {
     .map((pp) => ({ why: pp.why, project: content.projects.find((p) => p.slug === pp.slug) }))
     .filter((x): x is { why: string; project: Project } => !!x.project);
   const email = content.profile.links.email;
+  const linkedin = content.profile.links.linkedin;
   const cta = pitch?.ctaUrl || (bookable ? L("/boka") : email ? `mailto:${email}` : L("/#kontakt"));
 
   return (
@@ -63,7 +64,7 @@ export default function PitchPage() {
       <Suspense fallback={<div className="fixed inset-0 bg-[#070810]" aria-hidden />}>
         <Terrain mouseX={mouseX} mouseY={mouseY} />
       </Suspense>
-      <div className="pointer-events-none fixed inset-0 bg-gradient-to-b from-night-950/40 via-night-950/70 to-night-950" aria-hidden />
+      <div className="pointer-events-none fixed inset-0 bg-gradient-to-b from-night-950/20 via-night-950/65 to-night-950" aria-hidden />
 
       <div className="relative z-10">
         <header className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-5">
@@ -71,7 +72,6 @@ export default function PitchPage() {
             <Mark size={10} />
             Haval Jalal
           </a>
-          <span className="font-mono text-xs text-fg-faint">{t("pitch.personal")}</span>
         </header>
 
         <main className="mx-auto max-w-5xl px-5 pb-24">
@@ -99,12 +99,32 @@ export default function PitchPage() {
                 ))}
               </m.div>
 
-              <m.div variants={reveal} className="mt-8 flex flex-wrap gap-3">
-                <a href={cta} target={pitch.ctaUrl ? "_blank" : undefined} rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-ember-500 px-5 py-2.5 text-sm font-medium text-night-950 transition-colors hover:bg-ember-400">
-                  {pitch.ctaLabel || t("pitch.cta")} <ArrowUpRight className="size-4" />
+              <m.div variants={reveal} className="mt-10 flex flex-wrap items-center gap-3">
+                <a
+                  href={cta}
+                  target={pitch.ctaUrl ? "_blank" : undefined}
+                  rel="noreferrer"
+                  className="group inline-flex items-center gap-2 rounded-full bg-ember-500 px-6 py-3 text-sm font-medium text-night-950 shadow-[0_10px_34px_-10px_rgba(240,138,60,0.75)] transition-all hover:bg-ember-400 hover:shadow-[0_14px_44px_-10px_rgba(240,138,60,0.95)]"
+                >
+                  {pitch.ctaLabel || t("pitch.cta")}
+                  <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </a>
-                <a href={`/api/cv.pdf?download=1&lang=${locale}`} onClick={() => pitchEvent(pitch.slug, "cv")} className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-5 py-2.5 text-sm text-fg transition-colors hover:border-ember-400/50">
-                  <FileDown className="size-4" /> {t("pitch.cv")}
+                {linkedin && (
+                  <a
+                    href={linkedin}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-5 py-3 text-sm text-fg backdrop-blur-sm transition-colors hover:border-ember-400/50 hover:bg-white/[0.07]"
+                  >
+                    <Linkedin className="size-4 text-ember-300" /> LinkedIn
+                  </a>
+                )}
+                <a
+                  href={`/api/cv.pdf?download=1&lang=${locale}`}
+                  onClick={() => pitchEvent(pitch.slug, "cv")}
+                  className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-5 py-3 text-sm text-fg backdrop-blur-sm transition-colors hover:border-ember-400/50 hover:bg-white/[0.07]"
+                >
+                  <FileDown className="size-4 text-ember-300" /> {t("pitch.cv")}
                 </a>
               </m.div>
 
@@ -158,21 +178,6 @@ export default function PitchPage() {
                   </m.a>
                 </section>
               )}
-
-              <m.section variants={reveal} className="mt-16 rounded-2xl border border-ember-400/30 bg-ember-500/10 p-6 md:p-8">
-                <div className="flex flex-wrap items-center justify-between gap-6">
-                  <div className="max-w-xl">
-                    <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.18em] text-ember-300">
-                      <Sparkles className="size-3.5" /> {t("pitch.unique")}
-                    </p>
-                    <h2 className="mt-2 text-xl font-semibold tracking-tight md:text-2xl">{t("pitch.lab_title")}</h2>
-                    <p className="mt-2 text-sm text-fg-muted">{t("pitch.lab_sub")}</p>
-                  </div>
-                  <a href={L("/#build-lab")} onClick={() => pitchEvent(pitch.slug, "lab")} className="inline-flex items-center gap-2 rounded-full bg-ember-500 px-5 py-2.5 text-sm font-medium text-night-950 transition-colors hover:bg-ember-400">
-                    {t("pitch.lab_cta")} <ArrowRight className="size-4" />
-                  </a>
-                </div>
-              </m.section>
 
               {pitch.closing && (
                 <m.p variants={reveal} className="mt-16 max-w-2xl text-lg text-fg-muted">
